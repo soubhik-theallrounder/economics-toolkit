@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economics Toolkit</title><style>:root{--bg:#f6f7f9;--fg:#171a21;--mut:#5b6270;--acc:#1d5fd1;--card:#fff;--line:#e2e5ea;--good:#13795b;--bad:#b4322f}
+@media(prefers-color-scheme:dark){:root{--bg:#12141a;--fg:#e8eaf0;--mut:#9aa1b0;--acc:#7aa7ff;--card:#1b1e26;--line:#2d313c;--good:#4cc79d;--bad:#ff8782}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px 22px 10px;max-width:1040px;margin:0 auto}h1{margin:0 0 4px;font-size:1.6rem}header p{margin:0;color:var(--mut)}
+main{max-width:1040px;margin:0 auto;padding:10px 22px 60px;display:grid;grid-template-columns:320px 1fr;gap:20px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.panel h2{margin:0 0 10px;font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 3px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi b{display:block;font-size:1.25rem}.kpi span{font-size:.8rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.bar{position:relative;height:16px;background:var(--line);border-radius:8px;min-width:140px}.bar i{position:absolute;top:0;height:16px;background:var(--acc);border-radius:8px;opacity:.85}.bar u{position:absolute;top:-3px;width:2px;height:22px;background:var(--fg)}
+.note{color:var(--mut);font-size:.8rem;margin-top:8px}.good{color:var(--good)}.bad{color:var(--bad)}
+footer{max-width:1040px;margin:0 auto;padding:0 22px 40px;color:var(--mut);font-size:.8rem}
+svg text{fill:var(--mut);font-size:11px}
+</style></head><body>
+<header><h1>Economics Toolkit</h1><p>Small calculators for the economics that touches everyday money: real returns, inflation, growth rates and exchange rates.</p></header>
+<main><div><div class="panel"><h2>Pick a calculator</h2><label>Calculator</label><select id="which">
+<option value="real">Real return after inflation</option><option value="power">Purchasing power over time</option><option value="cagr">Growth rate (CAGR)</option><option value="double">Doubling time</option><option value="ppp">Exchange rate from inflation (PPP)</option><option value="catch">Catch-up time between economies</option></select></div>
+<div class="panel"><h2>Inputs</h2><div id="inputs"></div></div></div><div><div class="panel"><h2 id="title">Result</h2><div class="kpis" id="kpis"></div><p class="note" id="explain"></p></div>
+<div class="panel"><h2>Money today vs later</h2><table id="tbl"></table></div></div></main>
+<footer>Simple textbook formulas with constant rates. Real economies are messier.</footer>
+<script src="logic.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const CALC={
+ real:{title:"Real return after inflation",fields:[["nominal","Nominal return, % a year",10],["infl","Inflation, % a year",6],["amt","Amount invested",100000],["yrs","Years",10]],
+  run:v=>{const r=realReturn(v.nominal,v.infl);return {k:[["Real return",r.toFixed(2)+"% a year"],["Nominal value after "+v.yrs+"y",fmt(futureValue(v.amt,v.nominal,v.yrs))],["Same money in today's terms",fmt(purchasingPower(futureValue(v.amt,v.nominal,v.yrs),v.infl,v.yrs))]],e:"Real return = (1 + nominal) / (1 + inflation) − 1. It is what your money can actually buy extra each year."}}},
+ power:{title:"Purchasing power over time",fields:[["amt","Amount today",100000],["infl","Inflation, % a year",6],["yrs","Years",15]],
+  run:v=>({k:[["Worth in today's terms",fmt(purchasingPower(v.amt,v.infl,v.yrs))],["Loss of value",((1-purchasingPower(1,v.infl,v.yrs))*100).toFixed(1)+"%"],["Same basket will cost",fmt(priceAfter(v.amt,v.infl,v.yrs))]],e:"Cash that earns nothing loses value at the rate of inflation."})},
+ cagr:{title:"Growth rate (CAGR)",fields:[["start","Starting value",100],["end","Ending value",250],["yrs","Years",8]],
+  run:v=>({k:[["CAGR",cagr(v.start,v.end,v.yrs).toFixed(2)+"% a year"],["Total growth",((v.end/v.start-1)*100).toFixed(1)+"%"]],e:"CAGR smooths uneven growth into the single yearly rate that gives the same start and end."})},
+ double:{title:"Doubling time",fields:[["rate","Growth rate, % a year",7]],
+  run:v=>({k:[["Exact doubling time",doublingYears(v.rate).toFixed(2)+" years"],["Rule of 72 estimate",rule72(v.rate).toFixed(2)+" years"]],e:"The rule of 72 is a quick mental shortcut and is closest for rates around 6 to 10 percent."})},
+ ppp:{title:"Exchange rate from inflation (PPP)",fields:[["spot","Current rate (home per 1 foreign)",83],["dom","Home inflation, %",5],["fgn","Foreign inflation, %",2.5],["yrs","Years",5]],
+  run:v=>({k:[["Rate implied after "+v.yrs+"y",pppRate(v.spot,v.dom,v.fgn,v.yrs).toFixed(2)],["Change",((pppRate(v.spot,v.dom,v.fgn,v.yrs)/v.spot-1)*100).toFixed(1)+"%"]],e:"Relative purchasing power parity says the currency of the higher inflation country tends to weaken by the inflation gap. It is a long run idea and is often wrong over short periods."})},
+ catch:{title:"Catch-up time between economies",fields:[["a","Poorer economy income per person",2500],["ga","Its growth, % a year",6],["b","Richer economy income per person",65000],["gb","Its growth, % a year",1.5]],
+  run:v=>{const y=catchUpYears(v.a,v.ga,v.b,v.gb);return {k:[["Years to catch up",Number.isFinite(y)?y.toFixed(0)+" years":"never at these rates"]],e:"Assumes both economies keep growing at a constant rate, which real economies do not."}}}
+};
+function fmt(x){return Math.round(x).toLocaleString("en-IN")}
+function draw(){const c=CALC[$("which").value];$("title").textContent=c.title;
+ $("inputs").innerHTML=c.fields.map(([id,l,d])=>`<label>${l}</label><input id="f_${id}" type="number" step="any" value="${d}">`).join("");
+ document.querySelectorAll("#inputs input").forEach(i=>i.oninput=run);run();}
+function run(){const c=CALC[$("which").value],v={};c.fields.forEach(([id])=>v[id]=parseFloat($("f_"+id).value));
+ const r=c.run(v);$("kpis").innerHTML=r.k.map(([l,x])=>`<div class="kpi"><b>${x}</b><span>${l}</span></div>`).join("");$("explain").textContent=r.e;
+ const infl=v.infl??5;$("tbl").innerHTML="<tr><th>Years</th><th>₹1,00,000 will buy what this buys today</th></tr>"+[0,5,10,15,20,25].map(y=>`<tr><td>${y}</td><td>₹${fmt(purchasingPower(100000,infl,y))}</td></tr>`).join("");}
+$("which").onchange=draw;draw();
+</script></body></html>
