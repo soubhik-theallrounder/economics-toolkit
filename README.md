@@ -1,19 +1,26 @@
-# economics-toolkit
+# Run the Economy
 
-A web app of small calculators for the economics that touches everyday money.
+A browser game where you play finance minister and central banker for 20 quarters.
 
-- **Real return**: what your investment earns after inflation.
-- **Purchasing power**: what cash today will be worth later.
-- **CAGR**: the single yearly growth rate between two values.
-- **Doubling time**: exact, and the rule of 72 for comparison.
-- **PPP exchange rate**: where relative inflation suggests a currency is heading over the long run.
-- **Catch-up time**: how long a faster growing economy needs to reach a richer one.
+Each quarter you set the policy interest rate, tax and government spending. Inflation, unemployment, growth, debt and voter approval respond. Oil spikes, recessions, tech booms, monsoons, banking stress and capital inflows arrive without warning, and each one comes with a short lesson. Voters can throw you out.
 
-**Live app:** https://soubhik-theallrounder.github.io/economics-toolkit/
+**Play:** https://soubhik-theallrounder.github.io/economics-toolkit/
 
-These are textbook formulas with constant rates, so use them to build intuition rather than to forecast.
+## Features
+- 20-quarter campaign with three difficulty levels
+- Daily challenge: the same economy for everyone on a given date
+- Six random shocks, each with a plain-language lesson
+- Advisor hint based on the Taylor rule
+- Ranks from Chaos Agent to Master of the Mint, plus achievements and a local best score
+- An "Economics lab" tab with calculators: real return, purchasing power, CAGR, doubling time, PPP exchange rate, catch-up time
 
-## Run it
-Open `index.html` in a browser. The formulas are in `logic.js` and `node test.js` runs the tests.
+## Model
+A simplified teaching model: IS-style demand gap, Phillips curve, Okun's law, debt dynamics and approval from misery and debt. It is not a forecast of any real economy.
+
+## Tests
+```
+node test.js
+node test_game.js
+```
 
 MIT licensed.

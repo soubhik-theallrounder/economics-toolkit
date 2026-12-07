@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Economics Toolkit</title><style>:root{--bg:#f6f7f9;--fg:#171a21;--mut:#5b6270;--acc:#1d5fd1;--card:#fff;--line:#e2e5ea;--good:#13795b;--bad:#b4322f}
+<title>Run the Economy</title><style>:root{--bg:#f6f7f9;--fg:#171a21;--mut:#5b6270;--acc:#1d5fd1;--card:#fff;--line:#e2e5ea;--good:#13795b;--bad:#b4322f}
 @media(prefers-color-scheme:dark){:root{--bg:#12141a;--fg:#e8eaf0;--mut:#9aa1b0;--acc:#7aa7ff;--card:#1b1e26;--line:#2d313c;--good:#4cc79d;--bad:#ff8782}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:28px 22px 10px;max-width:1040px;margin:0 auto}h1{margin:0 0 4px;font-size:1.6rem}header p{margin:0;color:var(--mut)}
@@ -17,16 +17,126 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:6px 8px
 .note{color:var(--mut);font-size:.8rem;margin-top:8px}.good{color:var(--good)}.bad{color:var(--bad)}
 footer{max-width:1040px;margin:0 auto;padding:0 22px 40px;color:var(--mut);font-size:.8rem}
 svg text{fill:var(--mut);font-size:11px}
+
+button{padding:9px 16px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.tabs{max-width:1040px;margin:0 auto;padding:0 22px;display:flex;gap:8px}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hero{background:linear-gradient(135deg,#1d5fd1,#6a4fd6);color:#fff;border-radius:14px;padding:22px 24px;margin-bottom:16px}
+.hero h2{color:#fff;font-size:1.3rem;letter-spacing:0;text-transform:none;margin:0 0 6px}.hero p{margin:0;opacity:.92}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.sl{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut)}.sl b{color:var(--fg)}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.stat span{font-size:.78rem;color:var(--mut)}.stat b{display:block;font-size:1.3rem}
+.ok{color:var(--good)}.warn{color:#c58a00}.no{color:var(--bad)}
+.event{border-left:4px solid #e0813a;background:var(--card);border-radius:10px;padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);border-left:4px solid #e0813a}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:4px 6px 0 0;font-size:.85rem}
+.big{font-size:2.2rem;font-weight:700;margin:4px 0}
+.hidden{display:none}
 </style></head><body>
-<header><h1>Economics Toolkit</h1><p>Small calculators for the economics that touches everyday money: real returns, inflation, growth rates and exchange rates.</p></header>
-<main><div><div class="panel"><h2>Pick a calculator</h2><label>Calculator</label><select id="which">
+<header><h1>Run the Economy</h1><p>You are the finance minister and central banker. Keep prices steady, people employed and voters happy for 20 quarters.</p></header>
+<div class="tabs"><button id="tabPlay" class="on">Play</button><button id="tabLab">Economics lab</button></div>
+
+<main id="play" style="grid-template-columns:1fr">
+ <div id="start">
+  <div class="hero"><h2>Ready to run a country?</h2><p>Each quarter you set three levers. The economy responds, shocks arrive, and voters judge you. Your score rewards stable prices, jobs, sensible debt and a steady hand.</p></div>
+  <div class="panel"><h2>New game</h2>
+   <label>Mode</label><select id="mode"><option value="daily">Daily challenge (same economy for everyone today)</option><option value="random">Random economy</option></select>
+   <label>Difficulty</label><select id="diff"><option>Easy</option><option selected>Normal</option><option>Hard</option></select>
+   <p style="margin-top:14px"><button class="primary" id="go">Start your term</button></p>
+   <p class="note" id="best"></p></div>
+  <div class="panel"><h2>How to play</h2><ul style="margin:0;padding-left:18px">
+   <li><b>Policy rate.</b> Higher rates cool spending and inflation but cost jobs. Lower rates do the reverse.</li>
+   <li><b>Tax and spending.</b> Spending and tax cuts boost demand but add to debt. The opposite cools things down but voters dislike it.</li>
+   <li><b>Target.</b> Aim for inflation near 4%, unemployment near 6%, and keep debt under control.</li>
+   <li><b>Shocks.</b> Oil spikes, recessions and booms arrive without warning. Each one teaches a real lesson.</li></ul></div>
+ </div>
+ <div id="game" class="hidden" style="display:grid;grid-template-columns:320px 1fr;gap:20px">
+  <div>
+   <div class="panel"><h2>Your levers <span id="qlabel" style="float:right"></span></h2>
+    <label>Policy interest rate: <b id="vRate"></b>%</label><input id="rate" type="range" min="0" max="12" step="0.25">
+    <label>Tax, % of GDP: <b id="vTax"></b>%</label><input id="tax" type="range" min="12" max="32" step="0.5">
+    <label>Government spending, % of GDP: <b id="vSpend"></b>%</label><input id="spend" type="range" min="20" max="36" step="0.5">
+    <p class="note" id="deficit"></p>
+    <p style="margin:12px 0 0"><button class="primary" id="next" style="width:100%">End quarter</button></p>
+    <p style="margin:10px 0 0"><button id="hint" style="width:100%">Ask the advisor</button></p><p class="note" id="advice"></p></div>
+  </div>
+  <div>
+   <div id="eventbox"></div>
+   <div class="panel"><h2>Dashboard</h2><div class="kpis" id="stats"></div></div>
+   <div class="panel"><h2>What happened this quarter</h2><div id="notes" class="note" style="font-size:.9rem;margin:0"></div></div>
+   <div class="panel"><h2>Trends</h2><svg id="chart" viewBox="0 0 640 220" width="100%"></svg><p class="note">Blue: inflation. Orange: unemployment. Green: growth. Dashed line: 4% inflation target.</p></div>
+  </div>
+ </div>
+ <div id="end" class="hidden">
+  <div class="hero"><p id="endTitle" style="font-size:.9rem;margin:0"></p><div class="big" id="endRank"></div><p id="endLine"></p></div>
+  <div class="panel"><h2>Final result</h2><div class="kpis" id="endStats"></div></div>
+  <div class="panel"><h2>Achievements</h2><div id="ach"></div></div>
+  <div class="panel"><h2>Share your result</h2><p class="note" id="share" style="margin:0 0 8px"></p><button id="copy">Copy result</button> <button class="primary" id="again">Play again</button></div>
+ </div>
+</main>
+
+<main id="lab" class="hidden"><div>
+<div class="panel"><h2>Pick a calculator</h2><label>Calculator</label><select id="which">
 <option value="real">Real return after inflation</option><option value="power">Purchasing power over time</option><option value="cagr">Growth rate (CAGR)</option><option value="double">Doubling time</option><option value="ppp">Exchange rate from inflation (PPP)</option><option value="catch">Catch-up time between economies</option></select></div>
-<div class="panel"><h2>Inputs</h2><div id="inputs"></div></div></div><div><div class="panel"><h2 id="title">Result</h2><div class="kpis" id="kpis"></div><p class="note" id="explain"></p></div>
+<div class="panel"><h2>Inputs</h2><div id="inputs"></div></div></div>
+<div><div class="panel"><h2 id="title">Result</h2><div class="kpis" id="kpis"></div><p class="note" id="explain"></p></div>
 <div class="panel"><h2>Money today vs later</h2><table id="tbl"></table></div></div></main>
-<footer>Simple textbook formulas with constant rates. Real economies are messier.</footer>
-<script src="logic.js"></script>
+
+<footer>A simplified teaching model with textbook relationships, not a forecast of any real economy.</footer>
+<script src="logic.js"></script><script src="game.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+{
+function show(tab){$("play").classList.toggle("hidden",tab!=="play");$("lab").classList.toggle("hidden",tab!=="lab");$("tabPlay").classList.toggle("on",tab==="play");$("tabLab").classList.toggle("on",tab==="lab");}
+$("tabPlay").onclick=()=>show("play");$("tabLab").onclick=()=>show("lab");
+function save(k,v){try{localStorage.setItem("eco_"+k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{const v=localStorage.getItem("eco_"+k);return v?JSON.parse(v):d}catch(e){return d}}
+let S=null,rng=null,mode="daily",lastEv=null;
+const f1=x=>x.toFixed(1);
+function showBest(){const b=load("best",null);$("best").textContent=b?`Your best: ${b.score} (${b.rank}). Games played: ${load("played",0)}.`:"No games yet. Your best score will show here.";}
+showBest();
+function start(){mode=$("mode").value;const seed=mode==="daily"?seedFromDate(new Date()):Math.floor(Math.random()*1e9)+1;
+ rng=makeRng(seed);S=newGame(seed,$("diff").value);lastEv=null;
+ $("start").classList.add("hidden");$("end").classList.add("hidden");$("game").classList.remove("hidden");
+ $("rate").value=S.rate;$("tax").value=S.tax;$("spend").value=S.spend;$("advice").textContent="";$("eventbox").innerHTML="";$("notes").textContent="Set your levers and end the quarter. The first quarter is calm.";drawAll();}
+$("go").onclick=start;
+function sliders(){$("vRate").textContent=(+$("rate").value).toFixed(2);$("vTax").textContent=$("tax").value;$("vSpend").textContent=$("spend").value;
+ const d=$("spend").value-$("tax").value;$("deficit").textContent=d>0?`Budget deficit of ${f1(d)}% of GDP: adds to debt.`:`Budget surplus of ${f1(-d)}% of GDP: pays debt down.`;}
+["rate","tax","spend"].forEach(i=>$(i).oninput=sliders);
+function cls(good,warn){return good?"ok":warn?"warn":"no"}
+function drawAll(){sliders();$("qlabel").textContent=`Quarter ${Math.min(S.q+1,QUARTERS)} of ${QUARTERS}`;
+ const h=S.history[S.history.length-1];
+ const st=[["Growth",f1(S.growth)+"%",cls(S.growth>=5,S.growth>=3)],["Inflation",f1(S.infl)+"%",cls(Math.abs(S.infl-4)<=1,Math.abs(S.infl-4)<=2.5)],["Unemployment",f1(S.unemp)+"%",cls(S.unemp<=7,S.unemp<=9)],["Debt / GDP",S.debt.toFixed(0)+"%",cls(S.debt<=65,S.debt<=85)],["Approval",S.approval.toFixed(0)+"%",cls(S.approval>=55,S.approval>=35)],["Last quarter score",h?h.score.toFixed(0):"-",h?cls(h.score>=70,h.score>=45):""]];
+ $("stats").innerHTML=st.map(([l,v,c])=>`<div class="stat"><span>${l}</span><b class="${c}">${v}</b></div>`).join("");
+ chart();}
+function chart(){const H=S.history;if(!H.length){$("chart").innerHTML='<text x="20" y="110">Trends appear after your first quarter.</text>';return}
+ const W=640,Ht=220,L=34,B=22,T=10,all=H.flatMap(h=>[h.infl,h.unemp,h.growth,4]),mn=Math.min(0,...all),mx=Math.max(...all)+1;
+ const X=i=>L+i*(W-L-10)/Math.max(QUARTERS-1,1),Y=v=>T+(Ht-T-B)*(1-(v-mn)/(mx-mn));
+ const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${H.map((h,i)=>X(i)+","+Y(h[k])).join(" ")}"/>`;
+ $("chart").innerHTML=`<line x1="${L}" y1="${Y(4)}" x2="${W-10}" y2="${Y(4)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".35"/><text x="2" y="${Y(4)+4}">4%</text><text x="2" y="${Y(0)+4}">0</text>`+line("infl","#1d5fd1")+line("unemp","#e0813a")+line("growth","#13795b")+`<text x="${L}" y="${Ht-4}">Q1</text><text x="${W-34}" y="${Ht-4}">Q${QUARTERS}</text>`;}
+$("next").onclick=()=>{if(!S||S.over)return;const ev=drawEvent(rng,S);lastEv=ev;
+ S=step(S,{rate:+$("rate").value,tax:+$("tax").value,spend:+$("spend").value},ev,rng);
+ const h=S.history[S.history.length-1];
+ $("eventbox").innerHTML=ev?`<div class="event"><b>${ev.title}</b><br>${ev.text}<br><i class="note">${ev.lesson}</i></div>`:"";
+ $("notes").innerHTML=(h.notes.length?h.notes.map(n=>"• "+n).join("<br>"):"A quiet quarter. The economy is close to balance.")+`<br><br>Quarter score: <b>${h.score.toFixed(0)}</b> of 100.`;
+ $("advice").textContent="";drawAll();if(S.over)finish();};
+$("hint").onclick=()=>{if(!S||S.over)return;const r=taylorRate(S);$("advice").textContent=`Advisor: a common rule of thumb (the Taylor rule) leans against inflation and the output gap. It points to about ${r.toFixed(2)}% today. Taxes and spending are your call.`;};
+function finish(){const sc=finalScore(S),rk=rank(sc,S.outcome),ach=achievements(S);
+ $("game").classList.add("hidden");$("end").classList.remove("hidden");
+ $("endTitle").textContent=(mode==="daily"?"Daily challenge":"Random economy")+" · "+S.difficulty;
+ $("endRank").textContent=rk+" · "+sc;
+ $("endLine").textContent=S.outcome==="voted out"?`Voters threw you out in quarter ${S.q}.`:"You completed your full term.";
+ const last=S.history[S.history.length-1];
+ $("endStats").innerHTML=[["Final score",sc],["Quarters served",S.q+" / "+QUARTERS],["Avg quarter score",(S.scores.reduce((a,b)=>a+b,0)/S.scores.length).toFixed(0)],["Final inflation",f1(last.infl)+"%"],["Final unemployment",f1(last.unemp)+"%"],["Final debt / GDP",last.debt.toFixed(0)+"%"],["Shocks faced",S.eventsSeen]].map(([l,v])=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`).join("");
+ $("ach").innerHTML=ach.length?ach.map(([n,d])=>`<span class="badge" title="${d}"><b>${n}</b> · ${d}</span>`).join(""):'<p class="note" style="margin:0">None this time. Try keeping inflation near 4%, debt low and your rate changes small.</p>';
+ const txt=`I scored ${sc} (${rk}) running the economy on ${S.difficulty} in "Run the Economy". Can you beat it?`;$("share").textContent=txt;
+ const b=load("best",null);if(!b||sc>b.score)save("best",{score:sc,rank:rk});save("played",load("played",0)+1);showBest();}
+$("copy").onclick=()=>{const t=$("share").textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>{$("copy").textContent="Copied"},()=>{});};
+$("again").onclick=()=>{$("end").classList.add("hidden");$("start").classList.remove("hidden");$("copy").textContent="Copy result";};
+sliders();
+}
+
+
 const CALC={
  real:{title:"Real return after inflation",fields:[["nominal","Nominal return, % a year",10],["infl","Inflation, % a year",6],["amt","Amount invested",100000],["yrs","Years",10]],
   run:v=>{const r=realReturn(v.nominal,v.infl);return {k:[["Real return",r.toFixed(2)+"% a year"],["Nominal value after "+v.yrs+"y",fmt(futureValue(v.amt,v.nominal,v.yrs))],["Same money in today's terms",fmt(purchasingPower(futureValue(v.amt,v.nominal,v.yrs),v.infl,v.yrs))]],e:"Real return = (1 + nominal) / (1 + inflation) − 1. It is what your money can actually buy extra each year."}}},
@@ -49,4 +159,5 @@ function run(){const c=CALC[$("which").value],v={};c.fields.forEach(([id])=>v[id
  const r=c.run(v);$("kpis").innerHTML=r.k.map(([l,x])=>`<div class="kpi"><b>${x}</b><span>${l}</span></div>`).join("");$("explain").textContent=r.e;
  const infl=v.infl??5;$("tbl").innerHTML="<tr><th>Years</th><th>₹1,00,000 will buy what this buys today</th></tr>"+[0,5,10,15,20,25].map(y=>`<tr><td>${y}</td><td>₹${fmt(purchasingPower(100000,infl,y))}</td></tr>`).join("");}
 $("which").onchange=draw;draw();
+
 </script></body></html>
