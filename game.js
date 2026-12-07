@@ -70,7 +70,7 @@ function step(state, policy, event, rng) {
   if (event) { s.eventsSeen++; if (approval > 45) s.shocksSurvived++; }
   s.scores.push(qScore);
   s.history.push({ q: s.q, infl, unemp, growth, debt, approval, gap, rate: p.rate, score: qScore, event: event ? event.title : null, notes: explain(state, s, p, event) });
-  if (approval < 15) { s.over = true; s.outcome = "voted out"; }
+  if (approval < 15) { s.over = true; s.outcome = "removed"; }
   else if (s.q >= QUARTERS) { s.over = true; s.outcome = "full term"; }
   return s;
 }
@@ -89,16 +89,16 @@ function finalScore(s) {
   return Math.round(avg * completion + (s.outcome === "full term" ? 10 : 0) * (avg / 100));
 }
 function rank(score, outcome) {
-  if (outcome === "voted out") return "Voted out";
-  return score >= 80 ? "Master of the Mint" : score >= 65 ? "Seasoned Finance Minister" : score >= 50 ? "Steady Hand" : score >= 35 ? "Rookie Economist" : "Chaos Agent";
+  if (outcome === "removed") return "Removed from office";
+  return score >= 80 ? "Master Steward" : score >= 65 ? "Seasoned Economist" : score >= 50 ? "Steady Hand" : score >= 35 ? "Rookie Economist" : "Chaos Agent";
 }
 function achievements(s) {
   const out = [], last = s.history[s.history.length - 1];
   if (!last || s.outcome !== "full term") return out;
   if (last.infl >= 3 && last.infl <= 5 && last.unemp < 7) out.push(["Soft landing", "Finished with inflation near target and low unemployment."]);
   if (last.debt < 60) out.push(["Debt hawk", "Ended with debt under 60% of GDP."]);
-  if (last.approval > 70) out.push(["Crowd favourite", "Left office with approval above 70."]);
-  if (s.eventsSeen >= 3 && s.shocksSurvived === s.eventsSeen) out.push(["Crisis manager", "Kept approval healthy through every shock."]);
+  if (last.approval > 70) out.push(["Crowd favourite", "Finished with public support above 70."]);
+  if (s.eventsSeen >= 3 && s.shocksSurvived === s.eventsSeen) out.push(["Crisis manager", "Kept public support healthy through every shock."]);
   if (s.maxRateMove <= 1.0) out.push(["Steady as she goes", "Never moved the policy rate more than one point in a quarter."]);
   if (Math.max(...s.history.map(h => h.infl)) < 7) out.push(["Price guardian", "Inflation never passed 7 percent."]);
   return out;

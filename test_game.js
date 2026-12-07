@@ -45,13 +45,13 @@ const a = avg(taylor), b = avg(reckless), c = avg(austerity);
 assert(a > b + 10, `taylor ${a} vs reckless ${b}`); assert(a > c + 10, `taylor ${a} vs austerity ${c}`);
 assert(a > 55, "a sensible player should do well, got " + a);
 // a sensible player is rarely voted out
-let out = 0; for (let seed = 1; seed <= 60; seed++) if (play(seed, taylor).outcome === "voted out") out++;
+let out = 0; for (let seed = 1; seed <= 60; seed++) if (play(seed, taylor).outcome === "removed") out++;
 assert(out <= 6, "taylor voted out " + out);
 // recklessness usually ends badly
-let rOut = 0; for (let seed = 1; seed <= 60; seed++) if (play(seed, reckless).outcome === "voted out") rOut++;
+let rOut = 0; for (let seed = 1; seed <= 60; seed++) if (play(seed, reckless).outcome === "removed") rOut++;
 assert(rOut > out, "reckless voted out " + rOut);
 
 // ranks and seeds
-assert.strictEqual(G.rank(90, "full term"), "Master of the Mint"); assert.strictEqual(G.rank(90, "voted out"), "Voted out");
+assert.strictEqual(G.rank(90, "full term"), "Master Steward"); assert.strictEqual(G.rank(90, "removed"), "Removed from office");
 assert.strictEqual(G.seedFromDate(new Date("2026-12-07T10:00:00Z")), 20261207);
 console.log("all game tests passed", { taylor: a.toFixed(1), reckless: b.toFixed(1), austerity: c.toFixed(1), taylorVotedOut: out, recklessVotedOut: rOut });
