@@ -1,6 +1,6 @@
 # Run the Economy
 
-A browser game where you manage a national economy for 20 quarters.
+A browser game where you keep a whole ecosystem steady for 20 quarters.
 
 Each quarter you set the policy interest rate, tax and government spending. Inflation, unemployment, growth, debt and public support respond. Oil spikes, recessions, tech booms, monsoons, banking stress and capital inflows arrive without warning, and each one comes with a short lesson. Public support can collapse and end your term.
 
